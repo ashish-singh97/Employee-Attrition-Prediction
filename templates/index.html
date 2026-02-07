@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Sentiment Explorer</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+    <style>
+        /* Body background and font styles */
+        body {
+            background-color: #f2f2f2; /* Light gray background color */
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Container styles */
+        .container {
+            padding: 20px;
+        }
+
+        /* Form styles */
+        .search-form {
+            text-align: center;
+        }
+        .search-input {
+            width: 70%; /* Adjust the width as needed */
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .search-button {
+            background-color: #007BFF; /* Blue button color */
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Text color styles */
+        h1 {
+            color: #333; /* Dark gray text color for "YouTube Search" */
+        }
+
+        .results h2 {
+            color: #333; /* Dark gray text color for "Search Results" */
+            margin-top: 20px;
+        }
+
+        /* Results styles */
+        .results ul {
+            list-style: none;
+            padding: 0;
+        }
+        /* Add this style to make video URLs unique */
+    .video-link {
+        color: #007BFF; /* Blue link color */
+        text-decoration: none;
+        transition: color 0.2s; /* Smooth color transition on hover */
+        display: block;
+        border: 1px solid #007BFF; /* Blue border */
+        padding: 10px;
+        border-radius: 5px;
+        margin: 10px 0;
+        text-align: center;
+        background-color: #fff; /* White background */
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* Box shadow for depth */
+    }
+
+    .video-link:hover {
+        color: #0056b3; /* Darker blue color on hover */
+        text-decoration: none;
+        background-color: #f0f0f0; /* Light gray background on hover */
+    }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="search-form">
+            <form method="POST" action="/">
+                <h1>YouTube Sentiment Explorer</h1>
+                <input type="text" class="search-input" name="search_query" placeholder="Search for videos">
+                <button type="submit" class="search-button">Search</button>
+            </form>
+        </div>
+        <div class="results">
+            {% if video_urls %}
+                <h2>Search Results</h2>
+                <ul>
+                    {% for video_url in video_urls %}
+                        <li>
+                            <a href="#" class="video-link" data-toggle="modal" data-target="#videoModal" data-video-url="{{ video_url }}">
+                                {{ video_url }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Modal for Watch or Generate Option -->
+    <div class="modal fade" id="videoModal" tabindex="-1" role="dialog" aria-labelledby="videoModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="videoModalLabel">Video Options</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>Choose an option:</p>
+                    <ul>
+                        <li>
+                            <a href="#" class="watch-video-link" target="_blank">Watch Video</a>
+                        </li>
+                        <li>
+                            <a href="#" class="generate-dashboard-link">Generate Comments and Sentiment Analysis</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include Bootstrap and jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+
+    <script>
+        // JavaScript to handle the modal and options
+        $('.video-link').click(function () {
+            const videoUrl = $(this).data('video-url');
+            $('.watch-video-link').attr('href', videoUrl);
+            $('.generate-dashboard-link').attr('href', "{{ url_for('dashboard') }}?video_url=" + encodeURIComponent(videoUrl));
+        });
+    </script>
+</body>
+</html>

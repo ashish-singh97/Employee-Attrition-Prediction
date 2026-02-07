@@ -1,0 +1,11 @@
+Flask==3.0.3
+google-api-python-client==2.149.0
+matplotlib==3.9.2
+nltk
+python-dotenv==1.0.1
+seaborn==0.13.2
+textblob==0.18.0.post0
+transformers==4.46.1
+wordcloud==1.9.3
+tensorflow
+tf-keras

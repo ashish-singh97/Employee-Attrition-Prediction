@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Dashboard</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+    <style>
+        /* Add this CSS to your existing styles */
+/* Adjust the margin-right for spacing between buttons */
+.container-buttons {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.container-buttons button {
+    margin-right: 10px; /* Add 10px of space between the buttons */
+}
+
+
+        /* Style for the word cloud image */
+        .word-cloud img {
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-shadow: 2px 2px 5px #888;
+            transition: transform 0.2s;  /* Add a smooth transition effect */
+        }
+
+        .word-cloud img:hover {
+            transform: scale(1.1);  /* Enlarge the image by 10% on hover */
+        }
+
+        /* Style for the canvas containers */
+        .canvas-container {
+            display: inline-block;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-shadow: 2px 2px 5px #888;
+            margin: 10px;
+            overflow: hidden;  /* Clip the image overflow */
+            transition: transform 0.2s;  /* Add a smooth transition effect */
+        }
+
+        /* Hover effect for the canvas containers */
+        .canvas-container:hover {
+            transform: scale(1.1);  /* Enlarge the container by 10% on hover */
+        }
+
+        /* Button styles for line index and dashboard buttons */
+        .button-container {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .button-container button {
+            margin-left: 10px;
+        }
+        /* Loading overlay styles */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent black overlay */
+    display: none; /* Initially hidden */
+    justify-content: center;
+    align-items: center;
+    z-index: 999; /* Ensure it's above all other content */
+}
+
+.loading-spinner {
+    border: 6px solid #f3f3f3; /* Light gray */
+    border-top: 6px solid #3498db; /* Blue for the spinner */
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 2s linear infinite; /* Spinner animation */
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+/* Style for the Video URL tag */
+p strong {
+    color: #3498db; /* Blue color */
+    font-weight: bold;
+}
+/* Style for the "Generate Sentiment Analysis" button */
+.generate-button button {
+    background-color: #3498db; /* Blue background color */
+    color: #fff; /* White text color */
+    border: none;
+    border-radius: 5px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.generate-button button:hover {
+    background-color: #2679b2; /* Slightly darker blue on hover */
+}
+/* Style for the "Sentiment Analysis" header */
+.sentiment-bg h2 {
+    color: #3498db; /* Blue color */
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 20px;
+}
+/* Style for the main container */
+.main-container {
+    background-color: #f0f0f0; /* Light gray background color */
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-shadow: 2px 2px 5px #888;
+    padding: 20px;
+    margin: 20px auto; /* Center the container horizontally with top and bottom margin */
+    max-width: 1300px; /* Set a maximum width for the container */
+}
+
+
+
+/* Style for tables */
+table {
+    border: 1px solid #ccc;
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: left;
+}
+
+th {
+    background-color: #f2f2f2; /* Light gray background for table headers */
+}
+
+
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="container-buttons">
+            <button class="btn btn-primary" onclick="location.href='/'">Home</button>
+            <button class="btn btn-primary" onclick="location.href='{{ url_for }}'">Dashboard</button>
+        </div>
+        
+
+        <div class="container">
+            <h1 class="mt-4 mb-4 text-center">Video Dashboard</h1>
+            <!-- <button class="btn btn-primary" onclick="location.href='/'">Home</button> -->
+            <!-- <button class="btn btn-primary" onclick="location.href='{{ url_for }}'">Dashboard</button> -->
+            <!-- Video Information phase -->
+            <h2>Video Information</h2>
+            <p><strong>Video URL:</strong> {{ video_url }}</p>
+
+            <!-- Generate Comments and Sentiment Analysis phase -->
+            <div class="generate-button">
+                <h2 class="mt-4 mb-4 text-center">Generate Comments and Sentiment Analysis</h2>
+                <form method="POST" action="{{ url_for('dashboard') }}">
+                    <input type="hidden" name="video_url" value="{{ video_url }}">
+                    <button type="submit" class="btn btn-primary btn-lg">Generate Comments and Sentiment Analysis</button>
+                </form>
+            </div>
+            <div class="loading-overlay" id="loading-overlay">
+                <div class="loading-spinner"></div>
+            </div>
+            
+            <!-- Comments phase -->
+            <h2>Comments</h2>
+            <table class="table" id="comments-table">
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Username</th>
+                        <th>Comment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for comment in comments %}
+                        <tr>
+                            <td>{{ comment.user_id }}</td>
+                            <td>{{ comment.username }}</td>
+                            <td>{{ comment.text }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div id="comments-pagination">
+                <button id="prev-comments" class="btn btn-primary">Previous</button>
+                <button id="next-comments" class="btn btn-primary">Next</button>
+            </div>
+
+            <!-- Sentiment Analysis phase -->
+            <div class="sentiment-bg">
+                <h2>Sentiment Analysis</h2>
+                <table class="table" id="sentiment-table">
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Comment</th>
+                            <th>Keywords</th>
+                            <th>Sentiment</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in sentiment_results %}
+                            <tr>
+                                <td>{{ result['User ID'] }}</td>
+                                <td>{{ result['Comment'] }}</td>
+                                <td>{{ result['Keywords'] }}</td>
+                                <td>{{ result['Sentiment'] }}</td>
+                                <td>{{ result['Confidence'] }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div id="sentiment-pagination">
+                    <button id="prev-sentiment" class="btn btn-primary">Previous</button>
+                    <button id="next-sentiment" class="btn btn-primary">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="sentiment-visualization">
+            <h2>Visualizations</h2>
+            <div class="canvas-container">
+                <img src="{{ bar_chat }}" alt="Sentiment Bar Chart" width="600" height="400">
+            </div>
+            <div class="canvas-container">
+                <img src="{{ pie_plot }}" alt="Sentiment pie Plot" width="600" height="400">
+            </div>
+            <div class="canvas-container">
+                <img src="{{ line_plot }}" alt="Sentiment line plot" width="600" height="400">
+            </div>
+            <div class="canvas-container" id="sentiment-pie-chart-container" >
+                <img src="{{ scatter_url }}" alt="Sentiment scatter Chart" width="600" height="400">
+            </div>
+        </div>
+        
+
+        <!-- Word Cloud phase -->
+        <div class="word-cloud">
+            <h2>Comments Word Cloud</h2>
+            <img src="{{ word_cloud_url }}" alt="Word Cloud" width="1100" height="400">
+        </div>
+        <div class="word-cloud">
+            <h2>Keywords Word Cloud</h2>
+            <img src="{{ keyword_word_cloud_url }}" alt="Word Cloud" width="1100" height="400">
+        </div>    
+    </div>
+    <!-- JavaScript files -->
+    <script src="static/js/dashboard.js"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script>
+       document.querySelector('.generate-button button').addEventListener('click', function () {
+    // Set a flag in sessionStorage to indicate the analysis is initiated by the user
+    sessionStorage.setItem('initiatedByUser', 'true');
+    
+    // Show the loading overlay
+    const loadingOverlay = document.getElementById('loading-overlay');
+    loadingOverlay.style.display = 'flex'; // Display the overlay
+
+    // Perform the sentiment analysis here (e.g., make an AJAX request to the server)
+    // Once the analysis is complete, hide the overlay.
+});
+    </script>
+</body>
+</html>
